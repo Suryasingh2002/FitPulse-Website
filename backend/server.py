@@ -74,6 +74,15 @@ class ChallengeIn(BaseModel):
     badge_image: Optional[str] = None
 
 
+class DietPlanIn(BaseModel):
+    title: str
+    type: str
+    calories: int
+    duration_weeks: int
+    description: str
+    thumbnail: str
+
+
 def public_user(u: dict) -> dict:
     return {k: u.get(k) for k in ["id", "name", "email", "role", "created_at", "avatar"]}
 
@@ -308,6 +317,34 @@ async def my_challenges(user=Depends(get_current_user)):
     for e in entries:
         e["challenge"] = challenges.get(e["challenge_id"])
     return entries
+
+
+# -------------------- Diet Plans --------------------
+@api.get("/diet-plans")
+async def get_diet_plans(type: Optional[str] = None):
+    query = {}
+    if type:
+        query["type"] = type
+    items = await db.diet_plans.find(query, {"_id": 0}).to_list(100)
+    return items
+
+
+@api.get("/diet-plans/{did}")
+async def get_diet_plan(did: str):
+    plan = await db.diet_plans.find_one({"id": did}, {"_id": 0})
+    if not plan:
+        raise HTTPException(status_code=404, detail="Diet plan not found")
+    return plan
+
+
+@api.post("/admin/diet-plans")
+async def admin_create_diet_plan(body: DietPlanIn, user=Depends(require_roles(["admin"]))):
+    doc = body.model_dump()
+    doc["id"] = str(uuid.uuid4())
+    doc["created_at"] = datetime.now(timezone.utc).isoformat()
+    await db.diet_plans.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
 
 
 # -------------------- Admin --------------------

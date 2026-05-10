@@ -23,6 +23,25 @@ SAMPLE_CHALLENGES = [
     {"title": "30-Day Transformation", "days": 30, "category": "muscle_gain", "difficulty": "advanced", "description": "A serious one-month commitment to build strength, endurance, and discipline.", "cover_image": "https://images.pexels.com/photos/29392546/pexels-photo-29392546.jpeg", "badge_image": "https://static.prod-images.emergentagent.com/jobs/44d10b60-cbe4-4eda-a435-25b2523e8583/images/dd830275dbeb4f80978910f2e59c7d7ec28ea18d35c1ada1fc40fcb44d0c31a1.png"},
 ]
 
+SAMPLE_DIET_PLANS = [
+    {
+        "title": "Lean Muscle Keto",
+        "type": "Muscle Gain",
+        "calories": 2800,
+        "duration_weeks": 4,
+        "thumbnail": "https://images.unsplash.com/photo-1547592166-23ac45744acd",
+        "description": "High-protein, low-carb plan designed to build lean tissue while staying shredded."
+    },
+    {
+        "title": "Fat Loss Vegan",
+        "type": "Weight Loss",
+        "calories": 1800,
+        "duration_weeks": 8,
+        "thumbnail": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd",
+        "description": "Plant-based nutrient-dense meals focused on satiety and metabolic health."
+    }
+]
+
 
 async def seed_content(db):
     if await db.workouts.count_documents({}) == 0:
@@ -38,3 +57,29 @@ async def seed_content(db):
             doc["id"] = str(uuid.uuid4())
             doc["created_at"] = datetime.now(timezone.utc).isoformat()
             await db.challenges.insert_one(doc)
+    if await db.diet_plans.count_documents({}) == 0:
+        for d in SAMPLE_DIET_PLANS:
+            doc = dict(d)
+            doc["id"] = str(uuid.uuid4())
+            doc["created_at"] = datetime.now(timezone.utc).isoformat()
+            await db.diet_plans.insert_one(doc)
+
+
+if __name__ == "__main__":
+    import asyncio
+    import os
+    from motor.motor_asyncio import AsyncIOMotorClient
+    from dotenv import load_dotenv
+
+    load_dotenv()
+    
+    async def run_seed():
+        mongo_url = os.environ.get("MONGO_URL")
+        db_name = os.environ.get("DB_NAME")
+        print(f"Connecting to {db_name}...")
+        client = AsyncIOMotorClient(mongo_url)
+        db = client[db_name]
+        await seed_content(db)
+        print("Seeding complete!")
+
+    asyncio.run(run_seed())

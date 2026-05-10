@@ -30,6 +30,7 @@ export default function Navbar() {
         <nav className="hidden md:flex items-center gap-8">
           <NavLink to="/workouts" className={navLinkCls} data-testid="nav-workouts">Workouts</NavLink>
           <NavLink to="/challenges" className={navLinkCls} data-testid="nav-challenges">Challenges</NavLink>
+          <NavLink to="/diet-plans" className={navLinkCls} data-testid="nav-diet-plans">Diet Plans</NavLink>
           {user && <NavLink to="/dashboard" className={navLinkCls} data-testid="nav-dashboard">Dashboard</NavLink>}
         </nav>
 
